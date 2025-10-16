@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif Bimbingan dan Konseling (BK)</title>
+    <style>
+        /*
+        ========================================================
+        Bagian CSS: Styling Elegan, Modern, Responsif, Biru-Putih
+        ========================================================
+        */
+        :root {
+            --primary-color: #007BFF; /* Biru Primer */
+            --secondary-color: #f8f9fa; /* Putih/Abu Muda untuk background card */
+            --text-color: #333;
+            --light-blue: #e9f5ff; /* Biru Sangat Muda untuk background body */
+            --correct-color: #28a745; /* Hijau */
+            --incorrect-color: #dc3545; /* Merah */
+            --shadow-light: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --transition-speed: 0.3s;
+        }
+
+        /* Styling Body */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-blue);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Ubah ke flex-start agar konten tidak terlalu menempel di tengah */
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Container Utama */
+        #quiz-container {
+            background-color: #fff;
+            max-width: 700px;
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15); /* Bayangan Lebih Lembut */
+            padding: 30px;
+            margin-top: 30px;
+            transition: all var(--transition-speed) ease-in-out;
+            position: relative;
+        }
+
+        /* Header */
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 10px;
+        }
+
+        /* Card Soal */
+        #question-card {
+            background-color: var(--secondary-color);
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-light);
+            transition: opacity var(--transition-speed) ease-in-out, transform var(--transition-speed) ease-in-out;
+            min-height: 150px; /* Menjaga ukuran card agar tidak berubah drastis */
+        }
+
+        /* Pertanyaan */
+        #question-text {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        /* Progress Bar */
+        #progress {
+            font-size: 0.9em;
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        /* Opsi Jawaban */
+        .option {
+            display: block;
+            margin: 10px 0;
+            padding: 12px 15px;
+            background-color: #fff;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
+            position: relative;
+            user-select: none;
+        }
+
+        .option:hover {
+            background-color: #f1f9ff;
+            border-color: var(--primary-color);
+        }
+
+        /* Efek saat opsi terpilih */
+        .option input[type="radio"] {
+            display: none; /* Sembunyikan radio button bawaan */
+        }
+
+        /* Styling label (opsi) saat input radio-nya tercentang */
+        .option input[type="radio"]:checked + span {
+            background-color: var(--primary-color);
+            color: #fff;
+            border-color: var(--primary-color);
+            box-shadow: 0 2px 6px rgba(0, 123, 255, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .option span {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* Teks Opsi */
+        .option-label {
+            font-weight: 500;
+        }
+
+        /* Tombol Navigasi */
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: background-color var(--transition-speed), transform 0.1s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: #fff;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: #fff;
+        }
+
+        .btn:hover:not(:disabled) {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        /* Tampilan Hasil */
+        #results {
+            text-align: center;
+            padding: 40px 20px;
+            background-color: var(--secondary-color);
+            border-radius: 8px;
+            box-shadow: var(--shadow-light);
+            display: none; /* Awalnya disembunyikan */
+        }
+
+        #results h2 {
+            color: var(--primary-color);
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        #results p {
+            font-size: 1.5em;
+            font-weight: 500;
+            margin-bottom: 30px;
+        }
+
+        /* Responsif Sederhana */
+        @media (max-width: 768px) {
+            #quiz-container {
+                margin: 10px;
+                padding: 20px;
+            }
+            .navigation {
+                flex-direction: column;
+            }
+            .btn {
+                margin-top: 10px;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="quiz-container">
+        <h1>Kuis Bimbingan dan Konseling (BK)</h1>
+        
+        <div id="quiz-area">
+            
+            <p id="progress">Soal 1 dari 10</p>
+
+            <div id="question-card">
+                <p id="question-text">Memuat pertanyaan...</p>
+                
+                <div id="options-container">
+                    </div>
+            </div>
+
+            <div class="navigation">
+                <button id="prev-btn" class="btn btn-secondary" disabled>← Sebelumnya</button>
+                <button id="next-btn" class="btn btn-primary">Selanjutnya →</button>
+            </div>
+        </div>
+
+        <div id="results">
+            <h2>🎉 Kuis Selesai! 🎉</h2>
+            <p id="final-score">Skor Anda: 0 dari 10</p>
+            <button class="btn btn-primary" onclick="location.reload()">Ulangi Kuis</button>
+        </div>
+
+    </div>
+
+    <script>
+        /*
+        ========================================================
+        Bagian JavaScript: Logika Kuis Murni (Tanpa Framework)
+        ========================================================
+        */
+
+        // 1. DATA SOAL BK
+        const quizData = [
+            {
+                question: "Apa definisi utama dari Bimbingan dan Konseling (BK) di sekolah?",
+                options: ["A. Memberikan hukuman kepada siswa yang melanggar tata tertib.", "B. Membantu siswa mengembangkan potensi diri dan mengatasi masalah pribadi.", "C. Mengajar mata pelajaran yang tidak diajarkan oleh guru lain.", "D. Melakukan penelitian tentang perkembangan kurikulum sekolah."],
+                answer: "B"
+            },
+            {
+                question: "Asas BK yang menekankan bahwa semua layanan dan kegiatan konseling harus dirahasiakan adalah asas...",
+                options: ["A. Keterbukaan", "B. Kesukarelaan", "C. Kerahasiaan", "D. Kedinamisan"],
+                answer: "C"
+            },
+            {
+                question: "Layanan BK yang memfasilitasi perkembangan pribadi, sosial, belajar, dan karir secara terencana dan sistematis disebut...",
+                options: ["A. Layanan Penempatan dan Penyaluran", "B. Layanan Orientasi", "C. Layanan Informasi", "D. Layanan Dasar"],
+                answer: "D"
+            },
+            {
+                question: "Siapakah pihak yang paling bertanggung jawab dalam proses pengambilan keputusan saat konseling individual?",
+                options: ["A. Guru BK/Konselor", "B. Kepala Sekolah", "C. Orang Tua Siswa", "D. Siswa (Klien) itu sendiri"],
+                answer: "D"
+            },
+            {
+                question: "Tujuan utama dari layanan Konseling Kelompok adalah...",
+                options: ["A. Menyelesaikan masalah individu di hadapan banyak orang.", "B. Memberikan informasi karir kepada seluruh kelompok.", "C. Membantu anggota kelompok mengembangkan pemahaman diri dan keterampilan sosial.", "D. Menghukum siswa yang melakukan kesalahan secara bersama-sama."],
+                answer: "C"
+            },
+            {
+                question: "Istilah 'Empati' dalam konteks konseling mengacu pada...",
+                options: ["A. Rasa kasihan yang mendalam kepada klien.", "B. Kemampuan konselor untuk memahami dan merasakan perasaan klien seolah-olah itu adalah perasaannya sendiri.", "C. Sikap netral dan tidak peduli terhadap masalah klien.", "D. Pemberian nasihat langsung untuk menyelesaikan masalah."],
+                answer: "B"
+            },
+            {
+                question: "Salah satu fungsi BK adalah **Fungsi Pencegahan**. Apa yang dimaksud dengan fungsi ini?",
+                options: ["A. Memberikan intervensi saat masalah sudah terjadi.", "B. Membantu siswa merencanakan masa depan mereka.", "C. Upaya membantu siswa menghindarkan diri dari berbagai permasalahan yang mungkin timbul.", "D. Memperbaiki perilaku yang sudah menyimpang."],
+                answer: "C"
+            },
+            {
+                question: "Kegiatan pendukung BK yang bertujuan untuk mengumpulkan data tentang kondisi pribadi siswa secara mendalam adalah...",
+                options: ["A. Home Visit (Kunjungan Rumah)", "B. Konferensi Kasus", "C. Aplikasi Instrumentasi (misal: Tes Minat Bakat)", "D. Alih Tangan Kasus"],
+                answer: "C"
+            },
+            {
+                question: "Apa peran dari Layanan Orientasi?",
+                options: ["A. Memperkenalkan siswa pada lingkungan baru (sekolah, program studi, dll.).", "B. Memberikan bimbingan karir secara intensif.", "C. Melakukan terapi perilaku pada siswa bermasalah.", "D. Mengawasi pelaksanaan tata tertib sekolah."],
+                answer: "A"
+            },
+            {
+                question: "Sikap dasar konselor yang menunjukkan penerimaan tanpa syarat terhadap klien disebut...",
+                options: ["A. Kehangatan", "B. Ketulusan", "C. Kejelasan", "D. Penghargaan Positif Tak Bersyarat (Unconditional Positive Regard)"],
+                answer: "D"
+            }
+        ];
+
+        // 2. VARIABEL GLOBAL UNTUK KUIS
+        let currentQuestionIndex = 0; // Melacak soal yang sedang ditampilkan
+        // Array untuk menyimpan jawaban pengguna (disimpan berdasarkan index soal)
+        let userAnswers = new Array(quizData.length).fill(null); 
+
+        // 3. DOM ELEMEN (MENDAPATKAN REFERENSI KE ELEMEN HTML)
+        const quizArea = document.getElementById('quiz-area');
+        const resultsArea = document.getElementById('results');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const progressIndicator = document.getElementById('progress');
+        const nextButton = document.getElementById('next-btn');
+        const prevButton = document.getElementById('prev-btn');
+        const finalScoreText = document.getElementById('final-score');
+
+        // 4. FUNGSI UNTUK MENAMPILKAN SOAL
+        function displayQuestion() {
+            // Ambil data soal saat ini
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Atur teks pertanyaan
+            questionText.textContent = currentQuestion.question;
+
+            // Atur progress
+            progressIndicator.textContent = `Soal ${currentQuestionIndex + 1} dari ${quizData.length}`;
+
+            // Kosongkan kontainer opsi sebelumnya
+            optionsContainer.innerHTML = '';
+            
+            // Animasi transisi (opsional: bisa dihilangkan jika tidak diinginkan)
+            const questionCard = document.getElementById('question-card');
+            questionCard.style.opacity = '0';
+            questionCard.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                questionCard.style.opacity = '1';
+                questionCard.style.transform = 'scale(1)';
+            }, 50); // Jeda singkat untuk memicu transisi
+
+            // Buat opsi jawaban
+            currentQuestion.options.forEach((optionText, index) => {
+                const optionWrapper = document.createElement('label');
+                optionWrapper.className = 'option';
+
+                const radioInput = document.createElement('input');
+                radioInput.type = 'radio';
+                radioInput.name = 'answer';
+                // Value adalah huruf opsi (A, B, C, D)
+                const optionValue = optionText.charAt(0); 
+                radioInput.value = optionValue;
+                
+                // Cek apakah opsi ini pernah dipilih sebelumnya oleh pengguna
+                if (userAnswers[currentQuestionIndex] === optionValue) {
+                    radioInput.checked = true;
+                }
+
+                // Tambahkan event listener untuk mencatat jawaban
+                radioInput.addEventListener('change', (e) => {
+                    // Simpan jawaban pengguna saat memilih opsi
+                    userAnswers[currentQuestionIndex] = e.target.value;
+                });
+
+                const optionSpan = document.createElement('span');
+                optionSpan.className = 'option-label';
+                optionSpan.textContent = optionText;
+
+                optionWrapper.appendChild(radioInput);
+                optionWrapper.appendChild(optionSpan);
+                optionsContainer.appendChild(optionWrapper);
+            });
+
+            // Perbarui status tombol navigasi
+            updateNavigationButtons();
+        }
+
+        // 5. FUNGSI UNTUK MENGHITUNG DAN MENAMPILKAN HASIL
+        function showResults() {
+            let score = 0;
+            // Iterasi melalui jawaban pengguna dan membandingkannya dengan kunci jawaban
+            userAnswers.forEach((answer, index) => {
+                if (answer === quizData[index].answer) {
+                    score++;
+                }
+            });
+
+            // Sembunyikan area kuis, tampilkan area hasil
+            quizArea.style.display = 'none';
+            resultsArea.style.display = 'block';
+            
+            // Tampilkan skor akhir
+            finalScoreText.textContent = `Skor Anda: ${score} dari ${quizData.length}`;
+        }
+
+        // 6. FUNGSI UNTUK MEMPERBARUI TOMBOL NAVIGASI
+        function updateNavigationButtons() {
+            // Tombol "Sebelumnya" dinonaktifkan di soal pertama
+            prevButton.disabled = currentQuestionIndex === 0;
+
+            // Tombol "Selanjutnya" berubah menjadi "Selesai" di soal terakhir
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextButton.textContent = 'Selesai & Lihat Hasil';
+                nextButton.classList.remove('btn-primary');
+                nextButton.style.backgroundColor = var; /* Gunakan warna hijau */
+                nextButton.style.backgroundColor = '#28a745'; /* Hijau untuk Selesai */
+            } else {
+                nextButton.textContent = 'Selanjutnya →';
+                nextButton.style.backgroundColor = ''; /* Reset ke warna primary */
+                nextButton.classList.add('btn-primary');
+            }
+        }
+
+        // 7. EVENT LISTENERS UNTUK TOMBOL
+        
+        // Tombol "Selanjutnya"
+        nextButton.addEventListener('click', () => {
+            if (currentQuestionIndex < quizData.length - 1) {
+                // Pindah ke soal berikutnya
+                currentQuestionIndex++;
+                displayQuestion();
+            } else {
+                // Di soal terakhir, tampilkan hasil
+                showResults();
+            }
+        });
+
+        // Tombol "Sebelumnya"
+        prevButton.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                // Kembali ke soal sebelumnya
+                currentQuestionIndex--;
+                displayQuestion();
+            }
+        });
+
+        // 8. INISIALISASI KUIS
+        // Panggil fungsi untuk menampilkan soal pertama saat halaman dimuat
+        displayQuestion(); 
+
+    </script>
+</body>
+</html>
